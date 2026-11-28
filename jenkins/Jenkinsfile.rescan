@@ -1,0 +1,19 @@
+// Nightly rescan of the images listed in config/images.txt. Report-only: it alerts but does not fail.
+pipeline {
+    agent any
+    options { timestamps(); timeout(time: 60, unit: 'MINUTES') }
+    environment {
+        HISTORY_DB      = '/var/jenkins_home/scanner/history.db'
+        PUSHGATEWAY_URL = 'http://pushgateway:9091'
+    }
+    stages {
+        stage('Rescan') {
+            steps {
+                sh 'python3 -m scanner rescan --images-file config/images.txt'
+            }
+        }
+    }
+    post {
+        always { archiveArtifacts artifacts: 'reports/*', allowEmptyArchive: true }
+    }
+}

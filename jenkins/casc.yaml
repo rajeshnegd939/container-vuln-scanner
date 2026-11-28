@@ -1,0 +1,57 @@
+# Jenkins Configuration as Code: admin user + the four scanner jobs.
+jenkins:
+  systemMessage: "Container image vulnerability scanner - Trivy gates, reports, Slack alerts"
+  numExecutors: 2
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: admin
+          password: ${JENKINS_ADMIN_PASSWORD}
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: true   # Jenkins is bound to 127.0.0.1 only
+
+unclassified:
+  location:
+    url: http://localhost:8080/
+
+jobs:
+  - script: >
+      pipelineJob('scan-pipeline') {
+        description('Build the sample app and the StreamingApp images, scan them and block on the chosen severities')
+        properties { pipelineTriggers { triggers { pollSCM { scmpoll_spec('H/5 * * * *') } } } }
+        definition { cpsScm {
+          scm { git { remote { url('${SCANNER_REPO}') }; branch('*/main') } }
+          scriptPath('Jenkinsfile'); lightweight(true)
+        } }
+      }
+  - script: >
+      pipelineJob('nightly-rescan') {
+        description('Rescan the images in config/images.txt every night (new CVEs appear daily)')
+        properties { pipelineTriggers { triggers { cron { spec('H 2 * * *') } } } }
+        definition { cpsScm {
+          scm { git { remote { url('${SCANNER_REPO}') }; branch('*/main') } }
+          scriptPath('jenkins/Jenkinsfile.rescan'); lightweight(true)
+        } }
+      }
+  - script: >
+      pipelineJob('daily-summary') {
+        description('Daily Slack summary of scan results')
+        parameters { choiceParam('PERIOD', ['daily', 'weekly'], 'Summary period') }
+        properties { pipelineTriggers { triggers { cron { spec('H 9 * * *') } } } }
+        definition { cpsScm {
+          scm { git { remote { url('${SCANNER_REPO}') }; branch('*/main') } }
+          scriptPath('jenkins/Jenkinsfile.summary'); lightweight(true)
+        } }
+      }
+  - script: >
+      pipelineJob('weekly-summary') {
+        description('Weekly Slack summary of scan results')
+        parameters { choiceParam('PERIOD', ['weekly', 'daily'], 'Summary period') }
+        properties { pipelineTriggers { triggers { cron { spec('H 9 * * 1') } } } }
+        definition { cpsScm {
+          scm { git { remote { url('${SCANNER_REPO}') }; branch('*/main') } }
+          scriptPath('jenkins/Jenkinsfile.summary'); lightweight(true)
+        } }
+      }

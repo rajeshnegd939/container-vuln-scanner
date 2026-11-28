@@ -1,0 +1,28 @@
+# Local Jenkins for the scanner pipelines. Joins the monitoring network so it can push to the Pushgateway.
+# Start: docker compose -f jenkins/docker-compose.yml up -d --build
+name: vuln-jenkins
+
+services:
+  jenkins:
+    build: .
+    restart: unless-stopped
+    ports: ["127.0.0.1:8080:8080"]
+    environment:
+      JENKINS_ADMIN_PASSWORD: ${JENKINS_ADMIN_PASSWORD:?set JENKINS_ADMIN_PASSWORD}
+      SCANNER_REPO: ${SCANNER_REPO:-https://github.com/rajeshnegd939/container-vuln-scanner.git}
+      SLACK_WEBHOOK_FILE: /run/secrets/slack_webhook
+      TRIVY_CACHE_DIR: /var/jenkins_home/trivy-cache
+    volumes:
+      - jenkins-home:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock      # builds use the host Docker engine
+      - ${SLACK_WEBHOOK_FILE:-../secrets/slack-webhook.txt}:/run/secrets/slack_webhook:ro
+    group_add: ["0"]                                      # Docker Desktop socket group
+    mem_limit: 1536m
+
+volumes:
+  jenkins-home:
+
+networks:
+  default:
+    name: vuln-net
+    external: true

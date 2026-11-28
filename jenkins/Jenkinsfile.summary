@@ -1,0 +1,13 @@
+// Sends a daily or weekly summary of all scans to Slack (from the shared history database).
+pipeline {
+    agent any
+    options { timestamps() }
+    environment { HISTORY_DB = '/var/jenkins_home/scanner/history.db' }
+    stages {
+        stage('Summary') {
+            steps {
+                sh "python3 -m scanner summary --period ${params.PERIOD ?: 'daily'}"
+            }
+        }
+    }
+}
