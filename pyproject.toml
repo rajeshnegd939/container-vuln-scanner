@@ -1,0 +1,9 @@
+[project]
+name = "container-vuln-scanner"
+version = "1.0.0"
+description = "Container image vulnerability scanner (Trivy) with CI/CD gates, reports, Slack alerts and Grafana"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
