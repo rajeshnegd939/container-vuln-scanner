@@ -1,0 +1,60 @@
+name: Scan StreamingApp images
+
+# Builds the 5 images of the StreamingApp project (capstone target app) and scans each one.
+on:
+  workflow_dispatch:
+    inputs:
+      fail_on:
+        description: Severities that fail the build
+        type: choice
+        options: ["CRITICAL,HIGH", "CRITICAL", "CRITICAL,HIGH,MEDIUM"]
+        default: "CRITICAL,HIGH"
+      ignore_unfixed:
+        description: Ignore vulnerabilities that have no fix yet
+        type: boolean
+        default: false
+      repo:
+        description: StreamingApp repository to build
+        default: rajeshnegd939/StreamingApp
+  schedule:
+    - cron: "30 3 * * 1"   # every Monday 09:00 IST
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false          # scan every service even if one fails
+      matrix:
+        include:
+          - { service: frontend,  context: frontend }
+          - { service: auth,      context: backend/authService }
+          - { service: streaming, context: backend/streamingService }
+          - { service: admin,     context: backend/adminService }
+          - { service: chat,      context: backend/chatService }
+    env:
+      FAIL_ON: ${{ inputs.fail_on || 'CRITICAL,HIGH' }}
+      IGNORE_UNFIXED: ${{ inputs.ignore_unfixed || false }}
+      SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+      IMAGE: streamingapp-${{ matrix.service }}:${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-scanner
+      - name: Check out StreamingApp
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.repo || 'rajeshnegd939/StreamingApp' }}
+          path: target
+      - name: Build ${{ matrix.service }}
+        run: docker build -t "$IMAGE" "target/${{ matrix.context }}"
+      - name: Scan ${{ matrix.service }}
+        run: >
+          python -m scanner scan "$IMAGE" --no-history
+          --link "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: report-${{ matrix.service }}
+          path: reports/

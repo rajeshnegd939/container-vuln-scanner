@@ -1,0 +1,32 @@
+name: Set up the scanner
+description: Installs Python deps and a checksum-verified Trivy binary, and restores the Trivy DB cache
+inputs:
+  trivy-version:
+    description: Trivy release to install
+    default: "0.76.2"
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+        cache: pip
+    - name: Install Python dependencies
+      shell: bash
+      run: pip install -r requirements.txt
+    - name: Install Trivy ${{ inputs.trivy-version }} (checksum verified)
+      shell: bash
+      run: |
+        V=${{ inputs.trivy-version }}
+        cd "$RUNNER_TEMP"
+        curl -fsSLO "https://github.com/aquasecurity/trivy/releases/download/v${V}/trivy_${V}_Linux-64bit.tar.gz"
+        curl -fsSLO "https://github.com/aquasecurity/trivy/releases/download/v${V}/trivy_${V}_checksums.txt"
+        grep " trivy_${V}_Linux-64bit.tar.gz$" "trivy_${V}_checksums.txt" | sha256sum -c -
+        sudo tar -xzf "trivy_${V}_Linux-64bit.tar.gz" -C /usr/local/bin trivy
+        trivy --version
+    - name: Restore the Trivy vulnerability DB (refreshed daily)
+      uses: actions/cache@v4
+      with:
+        path: ~/.cache/trivy
+        key: trivy-db-${{ runner.os }}-${{ github.run_id }}
+        restore-keys: trivy-db-${{ runner.os }}-

@@ -1,0 +1,60 @@
+name: CI - test and scan
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      fail_on:
+        description: Severities that fail the build
+        type: choice
+        options: ["CRITICAL,HIGH", "CRITICAL", "CRITICAL,HIGH,MEDIUM"]
+        default: "CRITICAL,HIGH"
+      dockerfile:
+        description: Which sample image to build and scan
+        type: choice
+        options: ["sample-app/Dockerfile", "sample-app/Dockerfile.vulnerable"]
+        default: "sample-app/Dockerfile"
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - run: pytest -v
+
+  build-and-scan:
+    needs: unit-tests
+    runs-on: ubuntu-latest
+    env:
+      FAIL_ON: ${{ inputs.fail_on || 'CRITICAL,HIGH' }}
+      DOCKERFILE: ${{ inputs.dockerfile || 'sample-app/Dockerfile' }}
+      SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+      IMAGE: sample-app:${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-scanner
+      - name: Build the image
+        run: docker build -t "$IMAGE" -f "$DOCKERFILE" sample-app
+      - name: Scan (fails the build on ${{ env.FAIL_ON }})
+        run: >
+          python -m scanner scan "$IMAGE" --no-history
+          --link "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+      - name: Upload the reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: scan-report
+          path: reports/
+      - name: Push the image (only reached when the scan passed)
+        run: echo "Scan passed - in a real pipeline the image would be pushed to the registry here."
