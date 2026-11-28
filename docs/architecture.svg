@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="860" viewBox="0 0 1400 860" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+    <style>
+      .box { fill: #ffffff; stroke: #94a3b8; stroke-width: 1.5; rx: 10; }
+      .grp { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; stroke-dasharray: 6 4; rx: 14; }
+      .h { font-size: 17px; font-weight: 700; fill: #0f172a; }
+      .t { font-size: 14px; font-weight: 600; fill: #0f172a; }
+      .s { font-size: 12.5px; fill: #475569; }
+      .l { font-size: 12px; fill: #334155; }
+      .ln { stroke: #475569; stroke-width: 1.6; fill: none; marker-end: url(#a); }
+      .dn { stroke: #475569; stroke-width: 1.4; fill: none; stroke-dasharray: 5 4; marker-end: url(#a); }
+    </style>
+  </defs>
+  <rect width="1400" height="860" fill="#ffffff"/>
+  <text x="30" y="40" font-size="22" font-weight="700" fill="#0f172a">Container Image Vulnerability Scanner - architecture</text>
+  <text x="30" y="64" class="s">Everything runs on a laptop (Docker Desktop) + GitHub Actions free tier. No cloud resources.</text>
+
+  <!-- Triggers -->
+  <rect x="30" y="90" width="230" height="330" class="grp"/>
+  <text x="48" y="118" class="h">Triggers</text>
+  <rect x="48" y="134" width="194" height="76" class="box"/>
+  <text x="62" y="160" class="t">git push / pull request</text>
+  <text x="62" y="181" class="s">scanner repo (main)</text>
+  <text x="62" y="198" class="s">Jenkins pollSCM H/5</text>
+  <rect x="48" y="222" width="194" height="88" class="box"/>
+  <text x="62" y="248" class="t">Schedules (cron)</text>
+  <text x="62" y="269" class="s">daily rescan, weekly</text>
+  <text x="62" y="286" class="s">StreamingApp scan,</text>
+  <text x="62" y="302" class="s">daily / weekly summary</text>
+  <rect x="48" y="322" width="194" height="80" class="box"/>
+  <text x="62" y="348" class="t">Manual run</text>
+  <text x="62" y="369" class="s">FAIL_ON, IGNORE_UNFIXED,</text>
+  <text x="62" y="386" class="s">TARGET_REPO parameters</text>
+
+  <!-- CI -->
+  <rect x="300" y="90" width="300" height="330" class="grp"/>
+  <text x="318" y="118" class="h">CI/CD</text>
+  <rect x="318" y="134" width="264" height="128" class="box"/>
+  <text x="332" y="160" class="t">GitHub Actions</text>
+  <text x="332" y="182" class="s">ci.yml: pytest + build + scan gate</text>
+  <text x="332" y="201" class="s">scan-streamingapp.yml: matrix x5</text>
+  <text x="332" y="220" class="s">scheduled-rescan.yml: daily</text>
+  <text x="332" y="239" class="s">composite action, Trivy DB cache</text>
+  <rect x="318" y="276" width="264" height="128" class="box"/>
+  <text x="332" y="302" class="t">Jenkins (Docker, JCasC)</text>
+  <text x="332" y="324" class="s">scan-pipeline: test, build, scan, gate</text>
+  <text x="332" y="343" class="s">nightly-rescan</text>
+  <text x="332" y="362" class="s">daily-summary, weekly-summary</text>
+  <text x="332" y="381" class="s">HTML publisher, JUnit, artifacts</text>
+
+  <!-- Targets -->
+  <rect x="300" y="450" width="300" height="160" class="grp"/>
+  <text x="318" y="478" class="h">Images built and scanned</text>
+  <rect x="318" y="492" width="264" height="100" class="box"/>
+  <text x="332" y="517" class="t">StreamingApp (5 services)</text>
+  <text x="332" y="537" class="s">frontend, auth, streaming, admin, chat</text>
+  <text x="332" y="561" class="t">sample-app</text>
+  <text x="332" y="580" class="s">secure (alpine) / vulnerable (buster)</text>
+
+  <!-- Scanner core -->
+  <rect x="640" y="90" width="330" height="520" class="grp"/>
+  <text x="658" y="118" class="h">Scanner (python -m scanner)</text>
+  <rect x="658" y="134" width="294" height="62" class="box"/>
+  <text x="672" y="160" class="t">1. Trivy image scan</text>
+  <text x="672" y="180" class="s">CVE DB, JSON output, retries + backoff</text>
+  <rect x="658" y="214" width="294" height="62" class="box"/>
+  <text x="672" y="240" class="t">2. Parse + dedupe findings</text>
+  <text x="672" y="260" class="s">CVE id + package, sorted by severity</text>
+  <rect x="658" y="294" width="294" height="62" class="box"/>
+  <text x="672" y="320" class="t">3. Approved exceptions</text>
+  <text x="672" y="340" class="s">exceptions.yaml: reason, approver, expiry</text>
+  <rect x="658" y="374" width="294" height="62" class="box"/>
+  <text x="672" y="400" class="t">4. Policy (FAIL_ON)</text>
+  <text x="672" y="420" class="s">exit 0 pass / 1 blocked / 2 scan error</text>
+  <rect x="658" y="454" width="294" height="62" class="box"/>
+  <text x="672" y="480" class="t">5. History (SQLite)</text>
+  <text x="672" y="500" class="s">new / resolved / pending per image</text>
+  <rect x="658" y="534" width="294" height="58" class="box"/>
+  <text x="672" y="558" class="t">config/scanner.yaml + env vars</text>
+  <text x="672" y="578" class="s">FAIL_ON, IGNORE_UNFIXED, HISTORY_DB ...</text>
+  <path d="M805,196 V212" class="ln"/>
+  <path d="M805,276 V292" class="ln"/>
+  <path d="M805,356 V372" class="ln"/>
+  <path d="M805,436 V452" class="ln"/>
+
+  <!-- Outputs -->
+  <rect x="1010" y="90" width="360" height="520" class="grp"/>
+  <text x="1028" y="118" class="h">Outputs</text>
+  <rect x="1028" y="134" width="324" height="80" class="box"/>
+  <text x="1042" y="160" class="t">Reports</text>
+  <text x="1042" y="181" class="s">JSON + HTML per image, Markdown job summary</text>
+  <text x="1042" y="199" class="s">GHA artifacts, Jenkins HTML report</text>
+  <rect x="1028" y="228" width="324" height="80" class="box"/>
+  <text x="1042" y="254" class="t">Slack (incoming webhook)</text>
+  <text x="1042" y="275" class="s">per-scan alert, @channel on CRITICAL</text>
+  <text x="1042" y="293" class="s">daily / weekly summary, expiring exceptions</text>
+  <rect x="1028" y="322" width="324" height="56" class="box"/>
+  <text x="1042" y="347" class="t">Prometheus Pushgateway</text>
+  <text x="1042" y="366" class="s">vuln_scan_* metrics, one group per image</text>
+  <rect x="1028" y="392" width="324" height="56" class="box"/>
+  <text x="1042" y="417" class="t">Prometheus (90 day retention)</text>
+  <text x="1042" y="436" class="s">alert rules: CRITICAL &gt; 0, HIGH &gt; 5, stale</text>
+  <rect x="1028" y="462" width="155" height="130" class="box"/>
+  <text x="1042" y="488" class="t">Grafana</text>
+  <text x="1042" y="509" class="s">trends, new /</text>
+  <text x="1042" y="526" class="s">resolved / pending,</text>
+  <text x="1042" y="543" class="s">filters: image,</text>
+  <text x="1042" y="560" class="s">severity, date</text>
+  <rect x="1197" y="462" width="155" height="130" class="box"/>
+  <text x="1211" y="488" class="t">Alertmanager</text>
+  <text x="1211" y="509" class="s">critical route</text>
+  <text x="1211" y="526" class="s">warning route</text>
+  <text x="1211" y="543" class="s">both to Slack</text>
+  <path d="M1190,378 V390" class="ln"/>
+  <path d="M1105,448 V460" class="ln"/>
+  <path d="M1274,448 V460" class="ln"/>
+  <path d="M1352,520 C1390,520 1390,268 1354,268" class="dn"/>
+
+  <!-- main flows -->
+  <path d="M242,172 H316" class="ln"/>
+  <path d="M242,266 H270 V330 H316" class="ln"/>
+  <path d="M242,362 H270 V200 H316" class="ln"/>
+  <path d="M450,404 V448" class="ln"/>
+  <text x="458" y="432" class="l">docker build</text>
+  <path d="M582,198 H620 V165 H656" class="ln"/>
+  <path d="M582,340 H620 V165" class="ln"/>
+  <path d="M582,540 H620 V250" class="dn"/>
+  <path d="M952,484 H990 V174 H1026" class="ln"/>
+  <path d="M990,268 H1026" class="ln"/>
+  <path d="M990,350 H1026" class="ln"/>
+  <text x="626" y="132" class="l">runs</text>
+
+  <!-- legend / gate -->
+  <rect x="30" y="650" width="1340" height="180" class="grp"/>
+  <text x="48" y="680" class="h">Quality gate and exceptions workflow</text>
+  <text x="48" y="708" class="l">1. CI builds the image and runs the scanner. Findings with a severity in FAIL_ON (default CRITICAL,HIGH) that are not covered by an approved, non-expired exception block the pipeline (exit 1).</text>
+  <text x="48" y="732" class="l">2. A developer either fixes the image (newer base image, remove unused packages) or opens a PR adding an exception with reason, approver and expiry date to config/exceptions.yaml.</text>
+  <text x="48" y="756" class="l">3. Expired exceptions stop applying automatically and are listed in reports; the weekly summary also warns about exceptions expiring within 14 days.</text>
+  <text x="48" y="780" class="l">4. Scheduled rescans pick up newly published CVEs for images that were already shipped; history marks each finding as new, still pending or resolved.</text>
+  <text x="48" y="804" class="l">5. Trivy failures are retried with backoff (3 attempts); if the scan still fails the pipeline errors out (exit 2) instead of passing silently.</text>
+</svg>
