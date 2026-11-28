@@ -1,0 +1,5 @@
+# Images that are rescanned on a schedule (new CVEs are published every day)
+nginx:1.27-alpine
+python:3.12-slim
+node:20-alpine
+redis:7-alpine

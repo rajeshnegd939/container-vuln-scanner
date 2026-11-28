@@ -1,0 +1,170 @@
+{
+  "uid": "container-vulns",
+  "title": "Container Image Vulnerabilities",
+  "tags": ["security", "trivy"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "1m",
+  "time": { "from": "now-7d", "to": "now" },
+  "templating": {
+    "list": [
+      {
+        "name": "image", "label": "Image", "type": "query",
+        "datasource": { "type": "prometheus", "uid": "prometheus" },
+        "query": { "query": "label_values(vuln_scan_vulnerabilities, image)", "refId": "img" },
+        "definition": "label_values(vuln_scan_vulnerabilities, image)",
+        "refresh": 2, "multi": true, "includeAll": true,
+        "current": { "selected": true, "text": ["All"], "value": ["$__all"] }
+      },
+      {
+        "name": "severity", "label": "Severity", "type": "custom",
+        "query": "CRITICAL,HIGH,MEDIUM,LOW,UNKNOWN",
+        "multi": true, "includeAll": true,
+        "current": { "selected": true, "text": ["All"], "value": ["$__all"] },
+        "options": [
+          { "text": "All", "value": "$__all", "selected": true },
+          { "text": "CRITICAL", "value": "CRITICAL", "selected": false },
+          { "text": "HIGH", "value": "HIGH", "selected": false },
+          { "text": "MEDIUM", "value": "MEDIUM", "selected": false },
+          { "text": "LOW", "value": "LOW", "selected": false },
+          { "text": "UNKNOWN", "value": "UNKNOWN", "selected": false }
+        ]
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1, "type": "stat", "title": "Active CRITICAL",
+      "gridPos": { "x": 0, "y": 0, "w": 5, "h": 5 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [{ "refId": "A", "expr": "sum(vuln_scan_vulnerabilities{severity=\"CRITICAL\",status=\"active\",image=~\"$image\"}) or vector(0)" }],
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "dark-red", "value": 1 } ] } }, "overrides": [] },
+      "options": { "colorMode": "background", "graphMode": "area", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false } }
+    },
+    {
+      "id": 2, "type": "stat", "title": "Active HIGH",
+      "gridPos": { "x": 5, "y": 0, "w": 5, "h": 5 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [{ "refId": "A", "expr": "sum(vuln_scan_vulnerabilities{severity=\"HIGH\",status=\"active\",image=~\"$image\"}) or vector(0)" }],
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "orange", "value": 1 } ] } }, "overrides": [] },
+      "options": { "colorMode": "background", "graphMode": "area", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false } }
+    },
+    {
+      "id": 3, "type": "stat", "title": "Images failing the policy",
+      "gridPos": { "x": 10, "y": 0, "w": 5, "h": 5 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [{ "refId": "A", "expr": "count(vuln_scan_passed{image=~\"$image\"} == 0) or vector(0)" }],
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "red", "value": 1 } ] } }, "overrides": [] },
+      "options": { "colorMode": "background", "graphMode": "none", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false } }
+    },
+    {
+      "id": 4, "type": "stat", "title": "Images passing",
+      "gridPos": { "x": 15, "y": 0, "w": 4, "h": 5 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [{ "refId": "A", "expr": "count(vuln_scan_passed{image=~\"$image\"} == 1) or vector(0)" }],
+      "fieldConfig": { "defaults": { "color": { "mode": "fixed", "fixedColor": "green" } }, "overrides": [] },
+      "options": { "colorMode": "background", "graphMode": "none", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false } }
+    },
+    {
+      "id": 5, "type": "stat", "title": "Approved exceptions",
+      "gridPos": { "x": 19, "y": 0, "w": 5, "h": 5 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [{ "refId": "A", "expr": "sum(vuln_scan_vulnerabilities{status=\"excepted\",image=~\"$image\",severity=~\"$severity\"}) or vector(0)" }],
+      "fieldConfig": { "defaults": { "color": { "mode": "fixed", "fixedColor": "purple" } }, "overrides": [] },
+      "options": { "colorMode": "background", "graphMode": "none", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false } }
+    },
+    {
+      "id": 6, "type": "timeseries", "title": "Active vulnerabilities over time (by severity)",
+      "gridPos": { "x": 0, "y": 5, "w": 12, "h": 9 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [{ "refId": "A", "expr": "sum by (severity) (vuln_scan_vulnerabilities{status=\"active\",image=~\"$image\",severity=~\"$severity\"})", "legendFormat": "{{severity}}" }],
+      "fieldConfig": {
+        "defaults": { "custom": { "drawStyle": "line", "lineWidth": 2, "fillOpacity": 10, "stacking": { "mode": "none" } } },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "CRITICAL" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "dark-red" } }] },
+          { "matcher": { "id": "byName", "options": "HIGH" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "orange" } }] },
+          { "matcher": { "id": "byName", "options": "MEDIUM" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "yellow" } }] },
+          { "matcher": { "id": "byName", "options": "LOW" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "blue" } }] }
+        ]
+      },
+      "options": { "legend": { "displayMode": "table", "placement": "right", "calcs": ["lastNotNull", "max"] }, "tooltip": { "mode": "multi" } }
+    },
+    {
+      "id": 7, "type": "timeseries", "title": "Found (new) / Resolved / Pending",
+      "gridPos": { "x": 12, "y": 5, "w": 12, "h": 9 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "sum(vuln_scan_new{image=~\"$image\"})", "legendFormat": "new in last scan" },
+        { "refId": "B", "expr": "sum(vuln_scan_resolved{image=~\"$image\"})", "legendFormat": "resolved in last scan" },
+        { "refId": "C", "expr": "sum(vuln_scan_pending{image=~\"$image\"})", "legendFormat": "pending" }
+      ],
+      "fieldConfig": {
+        "defaults": { "custom": { "drawStyle": "line", "lineWidth": 2, "fillOpacity": 5 } },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "new in last scan" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "red" } }] },
+          { "matcher": { "id": "byName", "options": "resolved in last scan" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "green" } }] },
+          { "matcher": { "id": "byName", "options": "pending" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "orange" } }] }
+        ]
+      },
+      "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["lastNotNull", "max"] }, "tooltip": { "mode": "multi" } }
+    },
+    {
+      "id": 8, "type": "table", "title": "Latest scan per image (active vulnerabilities)",
+      "gridPos": { "x": 0, "y": 14, "w": 14, "h": 9 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [{ "refId": "A", "expr": "sum by (image, severity) (vuln_scan_vulnerabilities{status=\"active\",image=~\"$image\",severity=~\"$severity\"})", "format": "table", "instant": true }],
+      "transformations": [
+        { "id": "groupingToMatrix", "options": { "columnField": "severity", "rowField": "image", "valueField": "Value" } },
+        { "id": "organize", "options": { "indexByName": { "image\\severity": 0, "CRITICAL": 1, "HIGH": 2, "MEDIUM": 3, "LOW": 4, "UNKNOWN": 5 }, "renameByName": { "image\\severity": "Image" } } }
+      ],
+      "fieldConfig": {
+        "defaults": { "custom": { "align": "center" } },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "CRITICAL" }, "properties": [{ "id": "custom.cellOptions", "value": { "type": "color-background" } }, { "id": "thresholds", "value": { "mode": "absolute", "steps": [ { "color": "transparent", "value": null }, { "color": "dark-red", "value": 1 } ] } }] },
+          { "matcher": { "id": "byName", "options": "HIGH" }, "properties": [{ "id": "custom.cellOptions", "value": { "type": "color-background" } }, { "id": "thresholds", "value": { "mode": "absolute", "steps": [ { "color": "transparent", "value": null }, { "color": "orange", "value": 1 } ] } }] },
+          { "matcher": { "id": "byName", "options": "Image" }, "properties": [{ "id": "custom.align", "value": "left" }] }
+        ]
+      },
+      "options": { "showHeader": true }
+    },
+    {
+      "id": 9, "type": "table", "title": "Policy result and last scan",
+      "gridPos": { "x": 14, "y": 14, "w": 10, "h": 9 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "max by (image) (vuln_scan_passed{image=~\"$image\"})", "format": "table", "instant": true },
+        { "refId": "B", "expr": "max by (image) (vuln_scan_last_run_timestamp_seconds{image=~\"$image\"}) * 1000", "format": "table", "instant": true }
+      ],
+      "transformations": [
+        { "id": "merge", "options": {} },
+        { "id": "organize", "options": { "excludeByName": { "Time": true }, "renameByName": { "image": "Image", "Value #A": "Result", "Value #B": "Last scan" } } }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "Result" }, "properties": [
+            { "id": "mappings", "value": [ { "type": "value", "options": { "0": { "text": "FAILED", "color": "red" }, "1": { "text": "PASSED", "color": "green" } } } ] },
+            { "id": "custom.cellOptions", "value": { "type": "color-background" } } ] },
+          { "matcher": { "id": "byName", "options": "Last scan" }, "properties": [{ "id": "unit", "value": "dateTimeAsIso" }] }
+        ]
+      },
+      "options": { "showHeader": true }
+    },
+    {
+      "id": 10, "type": "state-timeline", "title": "Policy result history (green = passed, red = failed)",
+      "gridPos": { "x": 0, "y": 23, "w": 24, "h": 7 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [{ "refId": "A", "expr": "max by (image) (vuln_scan_passed{image=~\"$image\"})", "legendFormat": "{{image}}" }],
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": { "mode": "absolute", "steps": [ { "color": "red", "value": null }, { "color": "green", "value": 1 } ] },
+          "mappings": [ { "type": "value", "options": { "0": { "text": "FAILED" }, "1": { "text": "PASSED" } } } ]
+        },
+        "overrides": []
+      },
+      "options": { "showValue": "never", "mergeValues": true, "rowHeight": 0.8 }
+    }
+  ]
+}

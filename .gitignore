@@ -1,0 +1,16 @@
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# scan output and history (generated)
+reports/
+data/
+*.db
+
+# secrets and local-only files
+secrets/
+*.txt.secret
+.env
+_local/

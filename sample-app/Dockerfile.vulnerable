@@ -1,0 +1,6 @@
+# Intentionally outdated base image (Debian 10, end of life) to show the pipeline blocking a build
+FROM python:3.8-slim-buster
+WORKDIR /app
+COPY app.py .
+EXPOSE 8000
+CMD ["python", "app.py"]

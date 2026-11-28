@@ -1,0 +1,21 @@
+# Scanner settings. Environment variables override these in CI:
+#   FAIL_ON=CRITICAL,HIGH  IGNORE_UNFIXED=true  PUSHGATEWAY_URL=...  SLACK_WEBHOOK_URL=... (secret)
+
+# a build fails when an image has any active (not excepted) vulnerability of these severities
+fail_on: [CRITICAL, HIGH]
+
+# true = only report vulnerabilities that already have a fixed version
+ignore_unfixed: false
+
+exceptions_file: config/exceptions.yaml
+report_dir: reports
+history_db: data/history.db
+
+trivy:
+  retries: 3            # retry when the vulnerability DB download or the registry fails
+  timeout_seconds: 900
+
+slack:
+  notify_on_pass: false          # only failed scans send a message
+  mention_channel_on: [CRITICAL] # @channel when a CRITICAL vulnerability blocks a build
+  max_items: 10

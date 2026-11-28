@@ -1,0 +1,13 @@
+# Approved exceptions (accepted risks). A matching vulnerability does not fail the build,
+# but it still shows up in the report and the dashboard as "excepted".
+# Every exception needs: id, reason, approved_by and an expiry date.
+# After `expires` the exception stops working and the build fails again until it is fixed or renewed.
+#
+#   - id: CVE-2024-0000         # vulnerability ID from the report
+#     image: "myapp:*"          # glob, "*" = every image
+#     package: openssl          # optional, limit to one package
+#     reason: why it is safe for now
+#     approved_by: name / ticket
+#     expires: 2026-12-31
+
+exceptions: []

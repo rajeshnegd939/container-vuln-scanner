@@ -1,0 +1,29 @@
+groups:
+  - name: container-vulnerabilities
+    rules:
+      - alert: CriticalVulnerabilityInImage
+        expr: vuln_scan_vulnerabilities{severity="CRITICAL", status="active"} > 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $value }} CRITICAL vulnerabilities in {{ $labels.image }}"
+          description: "The last scan of {{ $labels.image }} found CRITICAL vulnerabilities that are not covered by an approved exception."
+
+      - alert: HighVulnerabilitiesInImage
+        expr: vuln_scan_vulnerabilities{severity="HIGH", status="active"} > 5
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $value }} HIGH vulnerabilities in {{ $labels.image }}"
+          description: "More than 5 HIGH vulnerabilities are pending in {{ $labels.image }}."
+
+      - alert: ImageNotRescanned
+        expr: time() - vuln_scan_last_run_timestamp_seconds > 2 * 86400
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.image }} was not scanned for 2 days"
+          description: "The scheduled rescan did not run. New CVEs could be missed."
