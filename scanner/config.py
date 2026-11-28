@@ -51,6 +51,8 @@ def load(path="config/scanner.yaml"):
         cfg.fail_on = _csv(os.environ["FAIL_ON"])
     if os.getenv("IGNORE_UNFIXED"):
         cfg.ignore_unfixed = os.environ["IGNORE_UNFIXED"].lower() in ("1", "true", "yes")
+    if os.getenv("EXCEPTIONS_FILE"):
+        cfg.exceptions_file = os.environ["EXCEPTIONS_FILE"]
     if os.getenv("HISTORY_DB"):
         cfg.history_db = os.environ["HISTORY_DB"]
     if os.getenv("REPORT_DIR"):

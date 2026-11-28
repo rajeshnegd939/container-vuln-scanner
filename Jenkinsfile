@@ -17,8 +17,10 @@ pipeline {
     }
 
     environment {
-        FAIL_ON         = "${params.FAIL_ON}"
-        IGNORE_UNFIXED  = "${params.IGNORE_UNFIXED}"
+        // params are empty on the very first build (before Jenkins has read the parameters), so use defaults
+        FAIL_ON         = "${params.FAIL_ON ?: 'CRITICAL,HIGH'}"
+        IGNORE_UNFIXED  = "${params.IGNORE_UNFIXED ?: false}"
+        TARGET_REPO     = "${params.TARGET_REPO ?: 'https://github.com/rajeshnegd939/StreamingApp.git'}"
         HISTORY_DB      = '/var/jenkins_home/scanner/history.db'   // keeps history between builds
         PUSHGATEWAY_URL = 'http://pushgateway:9091'
         TAG             = "b${env.BUILD_NUMBER}"

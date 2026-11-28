@@ -1,0 +1,24 @@
+# Demo exceptions for sample-app:vulnerable (used in the docs, not by the CI gate).
+# Run:  EXCEPTIONS_FILE=config/exceptions.demo.yaml FAIL_ON=CRITICAL python -m scanner scan sample-app:vulnerable
+exceptions:
+  - id: CVE-2023-45853
+    image: "sample-app:vulnerable"
+    package: zlib1g
+    reason: The flaw is in zlib's MiniZip API, which the app never calls. Accepted until the base image is replaced.
+    approved_by: Rajesh Kumar (ticket SEC-101)
+    expires: 2026-12-31
+
+  - id: CVE-2019-8457
+    image: "sample-app:vulnerable"
+    package: libdb5.3
+    reason: Berkeley DB is installed by the base image but not used at runtime.
+    approved_by: Rajesh Kumar (ticket SEC-102)
+    expires: 2026-12-15
+
+  # expired: no longer applied, the scanner reports it and the finding counts again
+  - id: CVE-2018-12886
+    image: "sample-app:vulnerable"
+    package: libgcc1
+    reason: Temporary acceptance during the migration sprint.
+    approved_by: Rajesh Kumar (ticket SEC-090)
+    expires: 2026-11-01
