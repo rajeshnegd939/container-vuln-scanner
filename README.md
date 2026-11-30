@@ -195,6 +195,19 @@ Every scan writes `reports/<image>.json` (machine readable, full findings, histo
 - **Per scan**: a Slack message for every blocked image with counts per severity, the top findings and a link to the build. `@channel` is added only when CRITICAL vulnerabilities are present; passing scans are quiet unless `notify_on_pass` is enabled.
 - **Daily / weekly summary**: images scanned, how many are failing, new and resolved findings in the period and exceptions about to expire.
 - **Alertmanager**: Prometheus alerts (CRITICAL present, more than 5 HIGH, image not rescanned for 2 days) are routed to Slack, critical and warning separately, with repeat intervals so the channel is not spammed.
+- **Scan errors**: if Trivy still fails after the retries (for example the registry is unreachable), a "Scan ERROR" message is sent and the pipeline fails with exit code 2.
+
+Daily summary (the last line is a scan error notification for an image whose registry was unreachable):
+
+![Slack daily summary](docs/screenshots/slack-summary.png)
+
+Alertmanager - critical route with `@channel`:
+
+![Slack critical alerts](docs/screenshots/slack-alertmanager-critical.png)
+
+Alertmanager - warning route (more than 5 HIGH):
+
+![Slack warning alert](docs/screenshots/slack-alertmanager-warning.png)
 
 ## Dashboard and alerting
 
