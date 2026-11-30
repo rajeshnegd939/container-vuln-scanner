@@ -197,6 +197,10 @@ Every scan writes `reports/<image>.json` (machine readable, full findings, histo
 - **Alertmanager**: Prometheus alerts (CRITICAL present, more than 5 HIGH, image not rescanned for 2 days) are routed to Slack, critical and warning separately, with repeat intervals so the channel is not spammed.
 - **Scan errors**: if Trivy still fails after the retries (for example the registry is unreachable), a "Scan ERROR" message is sent and the pipeline fails with exit code 2.
 
+Scan alert from the daily rescan - only HIGH findings, so no `@channel` mention (CRITICAL ones get it):
+
+![Slack scan alert](docs/screenshots/slack-scan-failed.png)
+
 Daily summary (the last line is a scan error notification for an image whose registry was unreachable):
 
 ![Slack daily summary](docs/screenshots/slack-summary.png)
