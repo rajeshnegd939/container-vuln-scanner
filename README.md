@@ -275,6 +275,8 @@ Pipelines:
 | CI passing | ![ci](docs/screenshots/gha-ci-pass.png) |
 | Jenkins jobs | ![jenkins](docs/screenshots/jenkins-jobs.png) |
 | Jenkins console | ![console](docs/screenshots/jenkins-console.png) |
+| Jenkins unit tests | ![tests](docs/screenshots/jenkins-tests.png) |
+| Jenkins published reports (one tab per image; Jenkins strips the report CSS by default) | ![reports](docs/screenshots/jenkins-html-report.png) |
 | Alertmanager | ![alertmanager](docs/screenshots/alertmanager.png) |
 
 ## Testing
