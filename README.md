@@ -274,6 +274,7 @@ Pipelines:
 | Vulnerable sample blocked | ![blocked](docs/screenshots/gha-vulnerable-blocked.png) |
 | CI passing | ![ci](docs/screenshots/gha-ci-pass.png) |
 | Jenkins jobs | ![jenkins](docs/screenshots/jenkins-jobs.png) |
+| Jenkins stage view | ![stages](docs/screenshots/jenkins-stage-view.png) |
 | Jenkins console | ![console](docs/screenshots/jenkins-console.png) |
 | Jenkins unit tests | ![tests](docs/screenshots/jenkins-tests.png) |
 | Jenkins published reports (one tab per image; Jenkins strips the report CSS by default) | ![reports](docs/screenshots/jenkins-html-report.png) |
